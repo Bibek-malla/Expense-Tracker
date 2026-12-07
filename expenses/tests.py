@@ -1,4 +1,5 @@
 """Run with: python manage.py test"""
+
 from decimal import Decimal
 
 from django.contrib.auth.models import User
@@ -15,7 +16,10 @@ class PrivacyTests(TestCase):
         self.alice = User.objects.create_user("alice", password="pass12345!")
         self.bob = User.objects.create_user("bob", password="pass12345!")
         self.bobs_expense = Expense.objects.create(
-            user=self.bob, amount="10.00", description="Bob secret lunch", category="food"
+            user=self.bob,
+            amount="10.00",
+            description="Bob secret lunch",
+            category="food",
         )
 
     def test_login_required(self):
@@ -37,7 +41,9 @@ class PrivacyTests(TestCase):
 
     def test_cannot_delete_another_users_expense(self):
         self.client.login(username="alice", password="pass12345!")
-        response = self.client.post(reverse("expense_delete", args=[self.bobs_expense.pk]))
+        response = self.client.post(
+            reverse("expense_delete", args=[self.bobs_expense.pk])
+        )
         self.assertEqual(response.status_code, 404)
         self.assertTrue(Expense.objects.filter(pk=self.bobs_expense.pk).exists())
 
@@ -48,10 +54,16 @@ class ExpenseTests(TestCase):
         self.client.login(username="sam", password="pass12345!")
 
     def test_add_expense_belongs_to_logged_in_user(self):
-        self.client.post(reverse("expense_add"), {
-            "amount": "25.50", "category": "food", "description": "Momo",
-            "date": "2026-10-04", "payment_method": "cash",
-        })
+        self.client.post(
+            reverse("expense_add"),
+            {
+                "amount": "25.50",
+                "category": "food",
+                "description": "Momo",
+                "date": "2026-10-04",
+                "payment_method": "cash",
+            },
+        )
         expense = Expense.objects.get()
         self.assertEqual(expense.user, self.user)
         self.assertEqual(expense.amount, Decimal("25.50"))
@@ -64,9 +76,15 @@ class ExpenseTests(TestCase):
         self.assertEqual(response.context["count"], 2)
 
     def test_filter_by_category_and_search(self):
-        Expense.objects.create(user=self.user, amount="10", description="Bus ticket", category="transport")
-        Expense.objects.create(user=self.user, amount="20", description="Pizza", category="food")
-        response = self.client.get(reverse("expense_list"), {"category": "food", "q": "piz"})
+        Expense.objects.create(
+            user=self.user, amount="10", description="Bus ticket", category="transport"
+        )
+        Expense.objects.create(
+            user=self.user, amount="20", description="Pizza", category="food"
+        )
+        response = self.client.get(
+            reverse("expense_list"), {"category": "food", "q": "piz"}
+        )
         self.assertContains(response, "Pizza")
         self.assertNotContains(response, "Bus ticket")
 

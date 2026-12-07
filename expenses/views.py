@@ -1,4 +1,5 @@
 """views.py - the Python code that runs when a URL is visited."""
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -13,13 +14,16 @@ from .forms import ExpenseForm
 from .models import Expense
 
 
-# small helper functions 
+# small helper functions
+
 
 def category_totals(expenses):
     """Total spent per category, biggest first, with a % share for the bars."""
     names = dict(Expense.CATEGORY_CHOICES)
     # values("category") + annotate(Sum) = SQL "GROUP BY category"
-    rows = list(expenses.values("category").annotate(total=Sum("amount")).order_by("-total"))
+    rows = list(
+        expenses.values("category").annotate(total=Sum("amount")).order_by("-total")
+    )
     grand_total = sum(r["total"] for r in rows)
     return [
         {
@@ -59,7 +63,8 @@ def safe_date(text):
         return None
 
 
-# authentication 
+# authentication
+
 
 def register(request):
     if request.user.is_authenticated:
@@ -67,16 +72,16 @@ def register(request):
     if request.method == "POST":
         form = UserCreationForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user)  # log them in straight away
-            messages.success(request, "Welcome! Your account was created.")
-            return redirect("dashboard")
+            form.save()
+            messages.success(request, "Account created. Please log in.")
+            return redirect("login")
     else:
         form = UserCreationForm()
     return render(request, "registration/register.html", {"form": form})
 
 
-# dashboard & summary 
+# dashboard & summary
+
 
 @login_required  # anonymous visitors are redirected to the login page
 def dashboard(request):
@@ -87,19 +92,25 @@ def dashboard(request):
 
     total = mine.aggregate(t=Sum("amount"))["t"] or 0
     month_total = (
-        mine.filter(date__year=today.year, date__month=today.month)
-        .aggregate(t=Sum("amount"))["t"] or 0
+        mine.filter(date__year=today.year, date__month=today.month).aggregate(
+            t=Sum("amount")
+        )["t"]
+        or 0
     )
     monthly = monthly_totals(mine, limit=6)
 
-    return render(request, "dashboard.html", {
-        "total": total,
-        "month_total": month_total,
-        "count": mine.count(),
-        "recent": mine[:5],
-        "categories": category_totals(mine),
-        "monthly_chart": chart_data(monthly, "label"),
-    })
+    return render(
+        request,
+        "dashboard.html",
+        {
+            "total": total,
+            "month_total": month_total,
+            "count": mine.count(),
+            "recent": mine[:5],
+            "categories": category_totals(mine),
+            "monthly_chart": chart_data(monthly, "label"),
+        },
+    )
 
 
 @login_required
@@ -107,16 +118,21 @@ def summary(request):
     mine = Expense.objects.filter(user=request.user)
     categories = category_totals(mine)
     monthly = monthly_totals(mine, limit=12)
-    return render(request, "summary.html", {
-        "total": mine.aggregate(t=Sum("amount"))["t"] or 0,
-        "categories": categories,
-        "monthly_rows": monthly[::-1],  # newest month first in the table
-        "monthly_chart": chart_data(monthly, "label"),
-        "category_chart": chart_data(categories, "name"),
-    })
+    return render(
+        request,
+        "summary.html",
+        {
+            "total": mine.aggregate(t=Sum("amount"))["t"] or 0,
+            "categories": categories,
+            "monthly_rows": monthly[::-1],  # newest month first in the table
+            "monthly_chart": chart_data(monthly, "label"),
+            "category_chart": chart_data(categories, "name"),
+        },
+    )
 
 
-# expense CRUD (Create, Read, Update, Delete) 
+# expense CRUD (Create, Read, Update, Delete)
+
 
 @login_required
 def expense_list(request):
@@ -130,7 +146,9 @@ def expense_list(request):
     sort = request.GET.get("sort", "newest")
 
     if q:
-        expenses = expenses.filter(description__icontains=q)  # case-insensitive "contains"
+        expenses = expenses.filter(
+            description__icontains=q
+        )  # case-insensitive "contains"
     if category:
         expenses = expenses.filter(category=category)
     if safe_date(date_from):
@@ -146,13 +164,20 @@ def expense_list(request):
     }
     expenses = expenses.order_by(*sort_options.get(sort, sort_options["newest"]))
 
-    return render(request, "expense_list.html", {
-        "expenses": expenses,
-        "filtered_total": expenses.aggregate(t=Sum("amount"))["t"] or 0,
-        "categories": Expense.CATEGORY_CHOICES,
-        "q": q, "category": category,
-        "date_from": date_from, "date_to": date_to, "sort": sort,
-    })
+    return render(
+        request,
+        "expense_list.html",
+        {
+            "expenses": expenses,
+            "filtered_total": expenses.aggregate(t=Sum("amount"))["t"] or 0,
+            "categories": Expense.CATEGORY_CHOICES,
+            "q": q,
+            "category": category,
+            "date_from": date_from,
+            "date_to": date_to,
+            "sort": sort,
+        },
+    )
 
 
 @login_required
@@ -161,7 +186,7 @@ def expense_add(request):
         form = ExpenseForm(request.POST)
         if form.is_valid():
             expense = form.save(commit=False)  # build the object but don't save yet
-            expense.user = request.user        # attach the logged-in user
+            expense.user = request.user  # attach the logged-in user
             expense.save()
             messages.success(request, "Expense added.")
             return redirect("expense_list")
@@ -188,7 +213,9 @@ def expense_edit(request, pk):
 @login_required
 def expense_delete(request, pk):
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
-    if request.method == "POST":  # deleting only happens on a POST (never a plain link click)
+    if (
+        request.method == "POST"
+    ):  # deleting only happens on a POST (never a plain link click)
         expense.delete()
         messages.success(request, "Expense deleted.")
         return redirect("expense_list")
