@@ -14,7 +14,7 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-dev-only-key")
 DEBUG = (
     os.environ.get("DJANGO_DEBUG", "True") == "True"
-)  # set DJANGO_DEBUG=False in production
+)
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 INSTALLED_APPS = [
@@ -22,9 +22,9 @@ INSTALLED_APPS = [
     "django.contrib.auth",  # users, login, passwords
     "django.contrib.contenttypes",
     "django.contrib.sessions",  # remembers who is logged in
-    "django.contrib.messages",  # one-time "Saved!" notices
+    "django.contrib.messages",  
     "django.contrib.staticfiles",  # serves CSS / JS
-    "expenses",  # CHANGED: our own app
+    "expenses", 
 ]
 
 MIDDLEWARE = [
@@ -42,7 +42,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],  # CHANGED: project-level templates folder
+        "DIRS": [BASE_DIR / "templates"],  
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -56,8 +56,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# CHANGED: PostgreSQL instead of SQLite. Connection details come from
-# environment variables (see .env.example) so no passwords live in the code.
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -66,7 +65,7 @@ DATABASES = {
         "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "postgres"),
         "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-        "CONN_MAX_AGE": 60,  # reuse connections instead of reconnecting on every request
+        "CONN_MAX_AGE": 60, 
     }
 }
 
@@ -81,18 +80,16 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = (
-    "Asia/Kathmandu"  # CHANGED: so "today" and "this month" match your local time
+    "Asia/Kathmandu" 
 )
 USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "static"]  # CHANGED: where our CSS/JS live
+STATICFILES_DIRS = [BASE_DIR / "static"]  
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# CHANGED: where to send people after login/logout, and where to send
-# anonymous visitors who try to open a protected page.
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
