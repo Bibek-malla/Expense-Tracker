@@ -1,40 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Overview{% endblock %}
 {% block content %}
-<div class="page-head">
-  <h1>Dashboard</h1>
-  <a class="btn btn-primary" href="{% url 'expense_add' %}">+ Add expense</a>
+<div class="page-head"><h1>Overview</h1><a class="btn primary" href="{% url 'expense_add' %}">Add expense</a></div>
+<dl class="figures">
+  <div class="lead"><dt>Spent this month</dt><dd>Rs. {{ month_total|floatformat:"2g" }}</dd></div>
+  <div><dt>Income this month</dt><dd>Rs. {{ income|floatformat:"2g" }}</dd></div>
+  <div><dt>Net this month</dt><dd>Rs. {{ net|floatformat:"2g" }}</dd></div>
+  <div><dt>Savings rate</dt><dd>{% if savings_rate is None %}No income yet{% else %}{{ savings_rate }}%{% endif %}</dd></div>
+  <div><dt>Spent last month</dt><dd>Rs. {{ previous|floatformat:"2g" }}</dd></div>
+  <div><dt>All-time spending</dt><dd>Rs. {{ total|floatformat:"2g" }}</dd></div>
+  <div><dt>Transactions</dt><dd>{{ count }}</dd></div>
+</dl>
+{% if alerts %}<section><div class="section-head"><h2>Budget warnings</h2><a href="{% url 'budget_list' %}">All budgets</a></div>{% include "partials/budgets.html" with budgets=alerts %}</section>{% endif %}
+{% if goals %}<section class="goal"><div class="section-head"><h2>Savings goals</h2><a href="{% url 'goal_list' %}">All goals</a></div>{% for g in goals %}{% include "partials/goal.html" %}{% endfor %}</section>{% endif %}
+{% if count %}
+<div class="split">
+  <section><h2>Last 6 months with spending</h2>{{ monthly_chart|json_script:"monthly-data" }}<canvas data-chart="monthly-data" role="img" aria-label="Monthly spending chart. Figures are listed in Reports."></canvas></section>
+  <section><h2>All-time by category</h2>{% include "partials/categories.html" %}</section>
 </div>
-
-<section class="stats">
-  <div class="card stat"><span class="muted">Total expenses</span><strong>Rs. {{ total|floatformat:2 }}</strong></div>
-  <div class="card stat"><span class="muted">This month</span><strong>Rs. {{ month_total|floatformat:2 }}</strong></div>
-  <div class="card stat"><span class="muted">Transactions</span><strong>{{ count }}</strong></div>
-</section>
-
-<section class="grid-2">
-  <div class="card">
-    <h2>Monthly spending</h2>
-    <!-- json_script safely puts Python data into the page for JavaScript -->
-    {{ monthly_chart|json_script:"monthly-data" }}
-    <div class="chart-box"><canvas data-chart="monthly-data"></canvas></div>
-  </div>
-
-  <div class="card">
-    <h2>By category</h2>
-    {% for c in categories %}
-      <div class="bar-row">
-        <div class="bar-label"><span>{{ c.name }}</span><span>Rs. {{ c.total|floatformat:2 }}</span></div>
-        <div class="bar"><div class="bar-fill" style="width: {{ c.percent }}%"></div></div>
-      </div>
-    {% empty %}
-      <p class="empty">Add an expense to see your categories.</p>
-    {% endfor %}
-  </div>
-</section>
-
-<section class="card">
-  <div class="page-head"><h2>Recent expenses</h2><a href="{% url 'expense_list' %}">View all</a></div>
+{% endif %}
+<section>
+  <div class="section-head"><h2>Recent transactions</h2>{% if count %}<a href="{% url 'expense_list' %}">View all</a>{% endif %}</div>
   {% include "partials/expense_table.html" with expenses=recent show_actions=False %}
 </section>
 {% endblock %}

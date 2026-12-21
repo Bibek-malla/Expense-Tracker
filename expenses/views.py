@@ -1,15 +1,19 @@
 """views.py - the Python code that runs when a URL is visited."""
 
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.core.paginator import Paginator
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
+from .finance import budget_status, total as sum_of
 from .forms import ExpenseForm
 from .models import Expense
 
@@ -98,11 +102,22 @@ def dashboard(request):
         or 0
     )
     monthly = monthly_totals(mine, limit=6)
+    this_month = today.replace(day=1)
+    last_month = (this_month - timedelta(days=1)).replace(day=1)
+    income = sum_of(request.user.incomes.filter(date__year=today.year, date__month=today.month))
+    previous = sum_of(mine.filter(date__year=last_month.year, date__month=last_month.month))
+    net = income - month_total
 
     return render(
         request,
         "dashboard.html",
         {
+            "income": income,
+            "net": net,
+            "savings_rate": round(net * 100 / income) if income else None,
+            "previous": previous,
+            "alerts": [b for b in budget_status(request.user, this_month) if b.status != "ok"],
+            "goals": request.user.goals.all()[:3],
             "total": total,
             "month_total": month_total,
             "count": mine.count(),
@@ -164,11 +179,15 @@ def expense_list(request):
     }
     expenses = expenses.order_by(*sort_options.get(sort, sort_options["newest"]))
 
+    query = request.GET.copy()
+    query.pop("page", None)
+
     return render(
         request,
         "expense_list.html",
         {
-            "expenses": expenses,
+            "expenses": Paginator(expenses, 20).get_page(request.GET.get("page")),
+            "query": query.urlencode(),
             "filtered_total": expenses.aggregate(t=Sum("amount"))["t"] or 0,
             "categories": Expense.CATEGORY_CHOICES,
             "q": q,

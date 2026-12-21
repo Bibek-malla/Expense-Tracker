@@ -1,11 +1,15 @@
-# 💸 Expense Tracker
+# Cashflow
+
+Know where your money goes.
 
 A simple personal expense tracker built with **Django, PostgreSQL, HTML, CSS, and JavaScript**. It helps users manage their daily expenses and keep track of their spending.
 
 ## Features
 
 - User registration and authentication
-- Add, edit, and delete expenses
+- Add, edit, and delete expenses and income
+- Monthly overall and category budgets with warnings at 80%
+- Savings goals with contributions
 - Dashboard with spending overview
 - Search, filter, and sort expenses
 - Monthly and category-wise spending summaries
@@ -64,4 +68,4 @@ Open http://127.0.0.1:8000/ and register an account.
 
 ```bash
 python manage.py test
-```
+```

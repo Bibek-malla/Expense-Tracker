@@ -4,50 +4,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Expense Tracker{% endblock %}</title>
+  <meta name="theme-color" content="#132238">
+  <title>{% block title %}Home{% endblock %} · Cashflow</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body class="{% if user.is_authenticated %}app{% else %}auth{% endif %}">
-
-{% if user.is_authenticated %}
-  <!-- Top bar: only visible on phones (holds the menu button) -->
-  <header class="topbar">
-    <button id="menu-toggle" aria-label="Toggle menu">&#9776;</button>
-    <span>Expense Tracker</span>
-  </header>
-
-  <!-- Sidebar navigation -->
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">&#128184; Expense Tracker</div>
-    <nav>
-      <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
-      <a href="{% url 'expense_list' %}" class="{% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}">All expenses</a>
-      <a href="{% url 'expense_add' %}" class="{% if request.resolver_match.url_name == 'expense_add' %}active{% endif %}">Add expense</a>
-      <a href="{% url 'summary' %}" class="{% if request.resolver_match.url_name == 'summary' %}active{% endif %}">Summary</a>
-    </nav>
-    <div class="sidebar-footer">
-      <p>Signed in as <strong>{{ user.username }}</strong></p>
-      <!-- Logout must be a POST form (with a CSRF token) in modern Django -->
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-ghost">Log out</button>
-      </form>
-    </div>
-  </aside>
-{% endif %}
-
-  <main class="main">
-    {% if messages %}
-      <div class="messages">
-        {% for message in messages %}
-          <div class="message {{ message.tags }}">{{ message }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    {% block content %}{% endblock %}
-  </main>
-
-  <script src="{% static 'js/script.js' %}"></script>
+<a class="skip" href="#main">Skip to content</a>
+{% if user.is_authenticated %}{% with page=request.resolver_match.url_name %}
+<header class="sidebar">
+  {% include "partials/brand.html" %}
+  <nav aria-label="Main">
+    <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>Overview</a>
+    <a href="{% url 'expense_list' %}" {% if 'expense' in page %}aria-current="page"{% endif %}>Expenses</a>
+    <a href="{% url 'income_list' %}" {% if 'income' in page %}aria-current="page"{% endif %}>Income</a>
+    <a href="{% url 'budget_list' %}" {% if 'budget' in page %}aria-current="page"{% endif %}>Budgets</a>
+    <a href="{% url 'goal_list' %}" {% if 'goal' in page %}aria-current="page"{% endif %}>Goals</a>
+    <a href="{% url 'summary' %}" {% if page == 'summary' %}aria-current="page"{% endif %}>Reports</a>
+  </nav>
+  <form class="account" method="post" action="{% url 'logout' %}">{% csrf_token %}
+    <span>{{ user.username }}</span><button type="submit">Log out</button>
+  </form>
+</header>
+{% endwith %}{% endif %}
+<main class="main" id="main">
+  {% if not user.is_authenticated %}{% include "partials/brand.html" %}<p class="tagline">Know where your money goes.</p>{% endif %}
+  {% for message in messages %}<div class="message {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{% static 'js/script.js' %}"></script>
 </body>
 </html>

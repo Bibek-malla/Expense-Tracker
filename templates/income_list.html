@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Income{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Income</h1><a class="btn primary" href="{% url 'income_add' %}">Add income</a></div>
+{% if object_list %}
+<p class="result">All-time income<strong>Rs. {{ total|floatformat:"2g" }}</strong></p>
+<table class="table ledger">
+  <thead><tr><th>Date</th><th>Description</th><th>Source</th><th>Payment</th><th class="num">Amount</th><th><span class="sr">Actions</span></th></tr></thead>
+  <tbody>{% for i in object_list %}
+    <tr><td class="date">{{ i.date|date:"d M Y" }}</td><td class="desc">{{ i.description }}</td><td class="cat">{{ i.get_source_display }}</td><td class="pay">{{ i.get_payment_method_display }}</td><td class="num amount">Rs. {{ i.amount|floatformat:"2g" }}</td>
+    <td class="actions"><a href="{% url 'income_edit' i.pk %}">Edit</a><a class="del" href="{% url 'income_delete' i.pk %}">Delete</a></td></tr>
+  {% endfor %}</tbody>
+</table>
+{% if is_paginated %}<nav class="pager">{% if page_obj.has_previous %}<a class="btn" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="btn" href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="empty"><p>No income recorded yet.</p></div>{% endif %}
+{% endblock %}

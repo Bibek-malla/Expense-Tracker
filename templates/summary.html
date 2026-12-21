@@ -1,35 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Summary{% endblock %}
+{% block title %}Reports{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Expense summary</h1></div>
-
-<section class="card stat"><span class="muted">Total spending</span><strong>Rs. {{ total|floatformat:2 }}</strong></section>
-
-<section class="grid-2">
-  <div class="card">
-    <h2>Spending by category</h2>
-    {{ category_chart|json_script:"category-data" }}
-    <div class="chart-box"><canvas data-chart="category-data"></canvas></div>
-    <table class="table simple">
-      {% for c in categories %}
-        <tr><td>{{ c.name }}</td><td class="right">Rs. {{ c.total|floatformat:2 }}</td><td class="right muted">{{ c.percent }}%</td></tr>
-      {% empty %}
-        <tr><td class="empty">No data yet.</td></tr>
-      {% endfor %}
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>Monthly spending</h2>
-    {{ monthly_chart|json_script:"monthly-data" }}
-    <div class="chart-box"><canvas data-chart="monthly-data"></canvas></div>
-    <table class="table simple">
-      {% for m in monthly_rows %}
-        <tr><td>{{ m.label }}</td><td class="right">Rs. {{ m.total|floatformat:2 }}</td></tr>
-      {% empty %}
-        <tr><td class="empty">No data yet.</td></tr>
-      {% endfor %}
-    </table>
-  </div>
-</section>
+<div class="page-head"><h1>Reports</h1></div>
+<dl class="figures"><div class="lead"><dt>All-time spending</dt><dd>Rs. {{ total|floatformat:"2g" }}</dd></div></dl>
+{% if categories %}
+<div class="split">
+  <section><h2>By month</h2>{{ monthly_chart|json_script:"monthly-data" }}<canvas data-chart="monthly-data" role="img" aria-label="Monthly spending chart. Figures are in the table below."></canvas>
+    <table class="table compact"><thead><tr><th>Month</th><th class="num">Spent</th></tr></thead>
+    <tbody>{% for m in monthly_rows %}<tr><td>{{ m.label }}</td><td class="num">Rs. {{ m.total|floatformat:"2g" }}</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section><h2>By category</h2>{% include "partials/categories.html" %}</section>
+</div>
+{% else %}<div class="empty"><p>No spending to report yet.</p><a class="btn" href="{% url 'expense_add' %}">Add expense</a></div>{% endif %}
 {% endblock %}

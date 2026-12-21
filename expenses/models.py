@@ -44,6 +44,61 @@ class Expense(models.Model):
 
     class Meta:
         ordering = ["-date", "-id"]  # newest first by default
+        indexes = [models.Index(fields=["user", "date"])]
 
     def __str__(self):
         return f"{self.description} - {self.amount}"
+
+
+POSITIVE = [MinValueValidator(Decimal("0.01"))]
+
+
+def money(**kwargs):
+    kwargs.setdefault("validators", POSITIVE)
+    return models.DecimalField(max_digits=10, decimal_places=2, **kwargs)
+
+
+class Income(models.Model):
+    SOURCE_CHOICES = [("salary", "Salary"), ("freelance", "Freelance"),
+                      ("business", "Business"), ("other", "Other")]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="incomes")
+    amount = money()
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default="salary")
+    description = models.CharField(max_length=200)
+    date = models.DateField(default=timezone.localdate)
+    payment_method = models.CharField(max_length=20, choices=Expense.PAYMENT_CHOICES, default="bank")
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        indexes = [models.Index(fields=["user", "date"])]
+
+
+class Budget(models.Model):
+    """A spending limit for one month. A blank category means all spending."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="budgets")
+    month = models.DateField()  # always the 1st of the month
+    category = models.CharField(max_length=20, choices=Expense.CATEGORY_CHOICES, blank=True)
+    amount = money()
+
+    class Meta:
+        ordering = ["-month", "category"]
+        constraints = [models.UniqueConstraint(fields=["user", "month", "category"], name="one_budget_per_month")]
+
+
+class SavingsGoal(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="goals")
+    name = models.CharField(max_length=100)
+    target_amount = money()
+    saved_amount = money(default=Decimal("0"), validators=[MinValueValidator(Decimal("0"))])
+    target_date = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["target_date", "id"]
+
+    @property
+    def remaining(self):
+        return max(self.target_amount - self.saved_amount, Decimal("0"))
+
+    @property
+    def percent(self):  # rounds down, so 100% means the target is really met
+        return int(self.saved_amount * 100 / self.target_amount)

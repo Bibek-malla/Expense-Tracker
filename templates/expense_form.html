@@ -1,20 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
+<div class="narrow">
 <div class="page-head"><h1>{{ title }}</h1></div>
-<div class="card form-card">
-  <form method="post">
-    {% csrf_token %}  <!-- required on every POST form -->
-    {% for field in form %}
-      <div class="field">
-        {{ field.label_tag }} {{ field }}
-        {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
-      </div>
-    {% endfor %}
-    <div class="form-actions">
-      <button type="submit" class="btn btn-primary">Save</button>
-      <a class="btn" href="{% url 'expense_list' %}">Cancel</a>
-    </div>
-  </form>
+<form method="post" class="panel fields">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+  <div class="field f-{{ field.name }}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == "amount" or field.name == "target_amount" or field.name == "saved_amount" %} (Rs.){% endif %}</label>{{ field }}
+    {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="row"><button class="btn primary" type="submit">{% if submit %}{{ submit }}{% elif title == "Add expense" %}Add expense{% else %}Save changes{% endif %}</button><a class="btn" href="{% if cancel %}{{ cancel }}{% else %}{% url 'expense_list' %}{% endif %}">Cancel</a></div>
+</form>
 </div>
 {% endblock %}

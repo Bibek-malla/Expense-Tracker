@@ -1,0 +1,7 @@
+<ul class="categories">{% for b in budgets %}
+  <li class="{{ b.status }}"><span>{{ b.name }}</span><span class="share">{{ b.percent }}%</span>
+  <span class="num">Rs. {{ b.spent|floatformat:"2g" }} of {{ b.amount|floatformat:"2g" }}</span>
+  <progress max="100" value="{{ b.percent }}" aria-label="{{ b.name }} budget used"></progress>
+  <span class="note">{% if b.status == "over" %}Over by Rs. {{ b.over_by|floatformat:"2g" }}{% else %}{% if b.status == "near" %}Near limit. {% endif %}Rs. {{ b.remaining|floatformat:"2g" }} left{% endif %}</span>
+  {% if edit %}<span class="actions"><a href="{% url 'budget_edit' b.pk %}">Edit</a> <a class="del" href="{% url 'budget_delete' b.pk %}">Delete</a></span>{% endif %}</li>
+{% endfor %}</ul>

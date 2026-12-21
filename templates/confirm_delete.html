@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ label }}{% endblock %}
+{% block content %}
+<div class="narrow"><div class="page-head"><h1>Delete {{ label }}?</h1></div>
+<form method="post" class="panel">{% csrf_token %}<p>This cannot be undone.</p>
+<div class="row"><button class="btn danger">Delete {{ label }}</button><a class="btn" href="{{ cancel }}">Cancel</a></div></form></div>
+{% endblock %}

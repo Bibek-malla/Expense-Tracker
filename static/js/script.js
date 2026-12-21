@@ -1,16 +1,5 @@
 // script.js - small bits of vanilla JavaScript. No libraries needed.
 
-// ---------- 1. Mobile sidebar toggle ----------
-const menuButton = document.getElementById("menu-toggle");
-const sidebar = document.getElementById("sidebar");
-if (menuButton && sidebar) {
-  menuButton.addEventListener("click", () => sidebar.classList.toggle("open"));
-  // Clicking a link inside the sidebar closes it again.
-  sidebar.addEventListener("click", (e) => {
-    if (e.target.tagName === "A") sidebar.classList.remove("open");
-  });
-}
-
 // ---------- 2. Auto-hide flash messages after 4 seconds ----------
 document.querySelectorAll(".message").forEach((msg) => {
   setTimeout(() => {
@@ -30,7 +19,7 @@ document.querySelectorAll("form[data-autosubmit]").forEach((form) => {
 function drawBarChart(canvas, labels, values) {
   const ratio = window.devicePixelRatio || 1;   // crisp on high-DPI screens
   const width = canvas.parentElement.clientWidth;
-  const height = 260;
+  const height = 240;
   canvas.width = width * ratio;
   canvas.height = height * ratio;
   canvas.style.width = width + "px";
@@ -41,10 +30,10 @@ function drawBarChart(canvas, labels, values) {
   ctx.clearRect(0, 0, width, height);
 
   const css = getComputedStyle(document.documentElement);
-  const barColor = css.getPropertyValue("--primary").trim() || "#4f46e5";
+  const barColor = css.getPropertyValue("--primary").trim() || "#24664f";
   const textColor = css.getPropertyValue("--muted").trim() || "#6b7280";
 
-  ctx.font = "12px system-ui, sans-serif";
+  ctx.font = "12px Inter, system-ui, sans-serif";
   ctx.textAlign = "center";
 
   if (values.length === 0) {
@@ -68,9 +57,9 @@ function drawBarChart(canvas, labels, values) {
     ctx.fillRect(x, y, barWidth, barHeight);
 
     ctx.fillStyle = textColor;
-    const label = labels[i].length > 9 ? labels[i].slice(0, 8) + "…" : labels[i];
+    const label = slot < 62 ? labels[i].slice(0, 3) : labels[i];
     ctx.fillText(label, x + barWidth / 2, height - 10);
-    ctx.fillText(Math.round(value).toLocaleString(), x + barWidth / 2, y - 6);
+    ctx.fillText(new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value), x + barWidth / 2, y - 6);
   });
 }
 
@@ -86,3 +75,4 @@ function drawAllCharts() {
 }
 drawAllCharts();
 window.addEventListener("resize", drawAllCharts);  // redraw when the window size changes
+document.fonts.ready.then(drawAllCharts);
