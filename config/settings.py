@@ -1,4 +1,4 @@
-"""Project settings. Only the lines marked CHANGED differ from Django's defaults."""
+
 
 import os
 from pathlib import Path
