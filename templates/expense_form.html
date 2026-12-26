@@ -2,16 +2,28 @@
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
 <div class="narrow">
-<div class="page-head"><h1>{{ title }}</h1></div>
-<form method="post" class="panel fields">{% csrf_token %}
-  {{ form.non_field_errors }}
-  {% for field in form %}
-  <div class="field f-{{ field.name }}">
-    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == "amount" or field.name == "target_amount" or field.name == "saved_amount" %} (Rs.){% endif %}</label>{{ field }}
-    {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
-  </div>
-  {% endfor %}
-  <div class="row"><button class="btn primary" type="submit">{% if submit %}{{ submit }}{% elif title == "Add expense" %}Add expense{% else %}Save changes{% endif %}</button><a class="btn" href="{% if cancel %}{{ cancel }}{% else %}{% url 'expense_list' %}{% endif %}">Cancel</a></div>
-</form>
+  <h1>{{ title }}</h1>
+  <form method="post" class="panel" enctype="multipart/form-data" data-once data-txn>
+    {% csrf_token %}
+    {% if is_new %}<input type="hidden" name="submit_id" value="{{ new_submit_id }}">{% endif %}
+    {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+    {% include "partials/field.html" with field=form.kind %}
+    <div class="pair">{% include "partials/field.html" with field=form.amount %}{% include "partials/field.html" with field=form.date %}</div>
+    {% include "partials/field.html" with field=form.description %}
+    {% include "partials/field.html" with field=form.category only_for="expense income refund" %}
+    <div class="pair">{% include "partials/field.html" with field=form.account %}{% include "partials/field.html" with field=form.to_account only_for="transfer" %}</div>
+    {% include "partials/field.html" with field=form.payment_method only_for="expense income refund" %}
+    <details class="more"{% if form.notes.value or form.has_receipt or form.notes.errors or form.receipt.errors %} open{% endif %}>
+    <summary>{% include "icons/paperclip.svg" %}Add a note or receipt</summary>
+    {% include "partials/field.html" with field=form.notes %}
+    {% include "partials/field.html" with field=form.receipt %}
+    {% if form.has_receipt %}<p><a href="{% url 'receipt' item.pk %}">Download current receipt</a></p>{% include "partials/field.html" with field=form.remove_receipt %}{% endif %}
+    </details>
+    <div class="actions">
+      <button type="submit" class="btn primary">{% if is_new %}Save{% else %}Save changes{% endif %}</button>
+      {% if is_new %}<button type="submit" class="btn" name="another" value="1">Save and add another</button>{% endif %}
+      <a href="{% url 'expense_list' %}">Cancel</a>
+    </div>
+  </form>
 </div>
 {% endblock %}

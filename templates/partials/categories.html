@@ -1,5 +1,0 @@
-<ul class="categories">
-{% for c in categories %}
-  <li><span>{{ c.name }}</span><span class="share">{{ c.percent }}%</span><span class="num">Rs. {{ c.total|floatformat:"2g" }}</span><meter min="0" max="100" value="{{ c.percent }}" aria-hidden="true"></meter></li>
-{% endfor %}
-</ul>

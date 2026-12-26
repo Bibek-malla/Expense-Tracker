@@ -1,15 +1,59 @@
 {% extends "base.html" %}
-{% block title %}Reports{% endblock %}
+{% block title %}Analytics{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Reports</h1></div>
-<dl class="figures"><div class="lead"><dt>All-time spending</dt><dd>Rs. {{ total|floatformat:"2g" }}</dd></div></dl>
-{% if categories %}
-<div class="split">
-  <section><h2>By month</h2>{{ monthly_chart|json_script:"monthly-data" }}<canvas data-chart="monthly-data" role="img" aria-label="Monthly spending chart. Figures are in the table below."></canvas>
-    <table class="table compact"><thead><tr><th>Month</th><th class="num">Spent</th></tr></thead>
-    <tbody>{% for m in monthly_rows %}<tr><td>{{ m.label }}</td><td class="num">Rs. {{ m.total|floatformat:"2g" }}</td></tr>{% endfor %}</tbody></table>
-  </section>
-  <section><h2>By category</h2>{% include "partials/categories.html" %}</section>
+<div class="page-head">
+  <h1>Analytics</h1>
+  <nav class="month-nav" aria-label="Month">
+    <a class="btn" href="?month={{ previous_month|date:'Y-m' }}" aria-label="Previous month">{% include "icons/chevron-left.svg" %}</a>
+    <strong>{{ month|date:"F Y" }}</strong>
+    {% if next_month %}<a class="btn" href="?month={{ next_month|date:'Y-m' }}" aria-label="Next month">{% include "icons/chevron-right.svg" %}</a>{% else %}<span class="btn" aria-disabled="true">{% include "icons/chevron-right.svg" %}</span>{% endif %}
+  </nav>
 </div>
-{% else %}<div class="empty"><p>No spending to report yet.</p><a class="btn" href="{% url 'expense_add' %}">Add expense</a></div>{% endif %}
+<dl class="figures">
+  <div><dt>Income</dt><dd>Rs. {{ totals.income|floatformat:"2g" }}</dd><dd class="note">Month before: Rs. {{ before.income|floatformat:"0g" }}</dd></div>
+  <div><dt>Spending</dt><dd>Rs. {{ totals.spent|floatformat:"2g" }}</dd><dd class="note">Month before: Rs. {{ before.spent|floatformat:"0g" }}</dd></div>
+  <div><dt>Income minus spending</dt><dd class="{% if net < 0 %}danger{% endif %}">Rs. {{ net|floatformat:"2g" }}</dd></div>
+</dl>
+<section class="panel insights">
+  <h2>Insights</h2>
+  {% if insights %}<ul>{% for i in insights %}<li class="{{ i.level }}">{{ i.text }}</li>{% endfor %}</ul>
+  {% else %}<p class="empty">Not enough records yet for a useful observation.</p>{% endif %}
+</section>
+<div class="columns even">
+  <section class="panel">
+    <h2>Spending by category</h2>
+    {% if categories %}
+    <ul class="meters">
+      {% for c in categories %}
+      <li class="meter">
+        <div class="meter-head"><strong>{{ c.name }}</strong><span>Rs. {{ c.total|floatformat:"2g" }}</span></div>
+        <progress max="100" value="{{ c.percent }}" aria-hidden="true"></progress>
+        <div class="meter-foot"><span>{{ c.percent }}% of the month</span></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No spending in this month.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Compared with the month before</h2>
+    {% if comparison %}
+    <div class="scroll"><table>
+      <thead><tr><th>Category</th><th>This month</th><th>Before</th><th>Change</th></tr></thead>
+      <tbody>{% for c in comparison %}<tr><td>{{ c.name }}</td><td>{{ c.now|floatformat:"0g" }}</td><td>{{ c.before|floatformat:"0g" }}</td><td>{% if c.difference > 0 %}+{% endif %}{{ c.difference|floatformat:"0g" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="hint">Amounts in Rs.</p>
+    {% else %}<p class="empty">Nothing to compare yet.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Six months</h2>
+    {% include "partials/months.html" %}
+  </section>
+  <section class="panel">
+    <h2>Spending by weekday</h2>
+    {% if weekday_sample %}
+    <ul class="months">{% for d in weekdays %}<li><span>{{ d.name|slice:":3" }}</span><progress max="100" value="{{ d.height }}" aria-hidden="true"></progress><span class="money">Rs. {{ d.total|floatformat:"0g" }}</span></li>{% endfor %}</ul>
+    <p class="hint">Totals for the 90 days ending with this month or today.</p>
+    {% else %}<p class="empty">No spending in this period.</p>{% endif %}
+  </section>
+</div>
 {% endblock %}

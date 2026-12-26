@@ -1,26 +1,83 @@
 {% extends "base.html" %}
-{% block title %}Overview{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Overview</h1><a class="btn primary" href="{% url 'expense_add' %}">Add expense</a></div>
+<div class="page-head">
+  <div><h1 class="welcome">Welcome back, {{ user.username }}</h1><span class="hint">{{ today|date:"l, j F Y" }}</span></div>
+  <a class="btn primary" href="{% url 'expense_add' %}" data-open="quick-add">{% include "icons/plus.svg" %}Quick add</a>
+</div>
+
+{% if not has_transactions and not accounts and not bills and not goals and not budgets %}
+<section class="panel start">
+  <h2>Set up CashFlow</h2>
+  <p class="hint">Your balance, trends and reminders appear here as you add records.</p>
+  <ol>
+    <li><a href="{% url 'accounts' %}">Add an account</a> with its opening balance</li>
+    <li><a href="{% url 'expense_add' %}">Record your first transaction</a></li>
+    <li><a href="{% url 'budgets' %}">Set a monthly budget</a></li>
+    <li><a href="{% url 'bills' %}">Add a recurring bill</a> or <a href="{% url 'goals' %}">a savings goal</a></li>
+  </ol>
+</section>
+{% else %}
+
+{% for b in alerts %}<p class="callout {{ b.state }}">{% include "icons/circle-alert.svg" %}{{ b.name }} {{ b.period }} budget: {% if b.state == "over" %}over by Rs. {{ b.over_by|floatformat:"0g" }}{% else %}{{ b.percent }}% used{% endif %}.</p>{% endfor %}
+
+<section class="pace" aria-labelledby="pace-title">
+  <div class="pace-head">
+    {% if safe_daily is not None %}
+      <h2 id="pace-title">Rs. {{ safe_daily|floatformat:"0g" }} a day</h2>
+      <p>is safe to spend for the {{ days_left }} day{{ days_left|pluralize }} left in {{ today|date:"F" }}, from your {% if safe_basis == "budget" %}budget{% else %}balance{% endif %} after Rs. {{ bills_this_month|floatformat:"0g" }} of unpaid bills.</p>
+    {% else %}
+      <h2 id="pace-title">Daily spending</h2>
+      <p>Add an account or a monthly budget to see what is safe to spend each day.</p>
+    {% endif %}
+  </div>
+  {% if month_total %}
+  <svg class="strip" viewBox="0 0 {{ strip_width }} 100" preserveAspectRatio="none" role="img" aria-label="Daily spending in {{ today|date:'F Y' }}">
+    {% for d in days %}
+      {% if d.total %}<rect class="{% if d.is_today %}today{% endif %}" x="{{ d.x }}" y="{{ d.y }}" width="7" height="{{ d.height }}"><title>{{ d.number }} {{ today|date:"M" }}: Rs. {{ d.total|floatformat:"2g" }}</title></rect>
+      {% else %}<rect class="none{% if d.is_today %} today{% endif %}" x="{{ d.x }}" y="98" width="7" height="2"></rect>{% endif %}
+    {% endfor %}
+  </svg>
+  <div class="strip-scale"><span>1 {{ today|date:"M" }}</span><span>Daily spending, today in yellow</span><span>{{ days|length }} {{ today|date:"M" }}</span></div>
+  {% endif %}
+</section>
+
 <dl class="figures">
-  <div class="lead"><dt>Spent this month</dt><dd>Rs. {{ month_total|floatformat:"2g" }}</dd></div>
-  <div><dt>Income this month</dt><dd>Rs. {{ income|floatformat:"2g" }}</dd></div>
-  <div><dt>Net this month</dt><dd>Rs. {{ net|floatformat:"2g" }}</dd></div>
-  <div><dt>Savings rate</dt><dd>{% if savings_rate is None %}No income yet{% else %}{{ savings_rate }}%{% endif %}</dd></div>
-  <div><dt>Spent last month</dt><dd>Rs. {{ previous|floatformat:"2g" }}</dd></div>
-  <div><dt>All-time spending</dt><dd>Rs. {{ total|floatformat:"2g" }}</dd></div>
-  <div><dt>Transactions</dt><dd>{{ count }}</dd></div>
+  <div><dt>Balance</dt>{% if balance is not None %}<dd>Rs. {{ balance|floatformat:"2g" }}</dd><dd class="note">across {{ accounts|length }} account{{ accounts|length|pluralize }}</dd>{% else %}<dd class="note"><a href="{% url 'accounts' %}">Add an account</a> to see it</dd>{% endif %}</div>
+  <div><dt>Income this month</dt><dd>Rs. {{ month_income|floatformat:"2g" }}</dd></div>
+  <div><dt>Spent this month</dt><dd>Rs. {{ month_total|floatformat:"2g" }}</dd>
+    {% if change is not None %}<dd class="note">{% if change > 0 %}{{ change_abs }}% more than last month{% elif change < 0 %}{{ change_abs }}% less than last month{% else %}Same as last month{% endif %}</dd>{% endif %}</div>
+  <div><dt>Budget remaining</dt>{% if overall_budget %}<dd class="{% if overall_budget.remaining < 0 %}danger{% endif %}">Rs. {{ overall_budget.remaining|floatformat:"2g" }}</dd><dd class="note">of Rs. {{ overall_budget.limit|floatformat:"0g" }}</dd>{% else %}<dd class="note"><a href="{% url 'budgets' %}">Set a monthly budget</a></dd>{% endif %}</div>
 </dl>
-{% if alerts %}<section><div class="section-head"><h2>Budget warnings</h2><a href="{% url 'budget_list' %}">All budgets</a></div>{% include "partials/budgets.html" with budgets=alerts %}</section>{% endif %}
-{% if goals %}<section class="goal"><div class="section-head"><h2>Savings goals</h2><a href="{% url 'goal_list' %}">All goals</a></div>{% for g in goals %}{% include "partials/goal.html" %}{% endfor %}</section>{% endif %}
-{% if count %}
-<div class="split">
-  <section><h2>Last 6 months with spending</h2>{{ monthly_chart|json_script:"monthly-data" }}<canvas data-chart="monthly-data" role="img" aria-label="Monthly spending chart. Figures are listed in Reports."></canvas></section>
-  <section><h2>All-time by category</h2>{% include "partials/categories.html" %}</section>
+
+<div class="columns">
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>{% include "icons/arrow-left-right.svg" %}Recent transactions</h2><a href="{% url 'expense_list' %}">See all</a></div>
+      {% if recent %}{% include "partials/expense_table.html" with expenses=recent %}
+      {% else %}<p class="empty">Nothing recorded yet. <a href="{% url 'expense_add' %}">Add your first transaction</a>.</p>{% endif %}
+    </section>
+    {% if has_transactions %}
+    <section class="panel">
+      <div class="panel-head"><h2>{% include "icons/chart-column.svg" %}Last six months</h2><a href="{% url 'summary' %}">Analytics</a></div>
+      {% include "partials/months.html" %}
+    </section>
+    {% endif %}
+  </div>
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>{% include "icons/receipt.svg" %}Upcoming bills</h2><a href="{% url 'bills' %}">Manage</a></div>
+      {% if bills %}<ul class="rows">{% for b in bills %}<li class="bill {{ b.state }}"><div><strong>{{ b.name }}</strong><span class="status">{% if b.state == "overdue" %}Overdue since {{ b.next_due|date:"d M" }}{% else %}Due {{ b.next_due|date:"d M" }}{% endif %}</span></div><span class="money">Rs. {{ b.amount|floatformat:"0g" }}</span></li>{% endfor %}</ul>
+      {% else %}<p class="empty">No bills added.</p>{% endif %}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>{% include "icons/target.svg" %}Savings goals</h2><a href="{% url 'goals' %}">Manage</a></div>
+      {% if goals %}{% include "partials/goal_list.html" %}{% else %}<p class="empty">No goals yet.</p>{% endif %}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>{% include "icons/wallet.svg" %}Budgets</h2><a href="{% url 'budgets' %}">Manage</a></div>
+      {% if budgets %}{% include "partials/budget_list.html" %}{% else %}<p class="empty">No limits set.</p>{% endif %}
+    </section>
+  </div>
 </div>
 {% endif %}
-<section>
-  <div class="section-head"><h2>Recent transactions</h2>{% if count %}<a href="{% url 'expense_list' %}">View all</a>{% endif %}</div>
-  {% include "partials/expense_table.html" with expenses=recent show_actions=False %}
-</section>
 {% endblock %}

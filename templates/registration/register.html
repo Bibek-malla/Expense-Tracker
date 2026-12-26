@@ -1,13 +1,12 @@
-{% extends "base.html" %}
+{% extends "registration/_shell.html" %}
 {% block title %}Create account{% endblock %}
-{% block content %}
-<div class="panel">
-  <h1>Create account</h1>
-  <form method="post">{% csrf_token %}
-    {{ form.non_field_errors }}
-    {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}{% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}</div>{% endfor %}
-    <button class="btn primary block" type="submit">Create account</button>
-  </form>
-</div>
-<p class="switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+{% block form %}
+<h1>Create account</h1>
+<form method="post" data-once>
+  {% csrf_token %}
+  {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+  <p class="hint">Use at least 8 characters. Avoid common passwords, numbers only, or anything like your username.</p>
+  <button class="btn primary block">Create account</button>
+</form>
+<p>Already registered? <a href="{% url 'login' %}">Log in</a></p>
 {% endblock %}

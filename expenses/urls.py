@@ -1,20 +1,36 @@
-"""App-level URL map: URL pattern -> view function. `name=` lets templates use {% url 'name' %}."""
-from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import planning, views
+from . import views
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
     path("expenses/", views.expense_list, name="expense_list"),
     path("expenses/add/", views.expense_add, name="expense_add"),
+    path("expenses/export/", views.expense_export, name="expense_export"),
+    path("expenses/export/all/", views.transaction_export, name="transaction_export"),
     path("expenses/<int:pk>/edit/", views.expense_edit, name="expense_edit"),
     path("expenses/<int:pk>/delete/", views.expense_delete, name="expense_delete"),
+    path("expenses/<int:pk>/receipt/", views.receipt, name="receipt"),
+    path("accounts/", views.accounts, name="accounts"),
+    path("accounts/<int:pk>/", views.account_detail, name="account_detail"),
+    path("accounts/<int:pk>/archive/", views.account_action, {"action": "archive"}, name="account_archive"),
+    path("accounts/<int:pk>/restore/", views.account_action, {"action": "restore"}, name="account_restore"),
+    path("accounts/<int:pk>/delete/", views.account_action, {"action": "delete"}, name="account_delete"),
+    path("budgets/", views.budgets, name="budgets"),
+    path("budgets/<int:pk>/delete/", views.budget_delete, name="budget_delete"),
+    path("bills/", views.bills, name="bills"),
+    path("bills/<int:pk>/", views.bill_edit, name="bill_edit"),
+    path("bills/<int:pk>/pay/", views.bill_pay, name="bill_pay"),
+    path("bills/<int:pk>/delete/", views.bill_delete, name="bill_delete"),
+    path("goals/", views.goals, name="goals"),
+    path("goals/<int:pk>/", views.goal_detail, name="goal_detail"),
+    path("goals/<int:pk>/delete/", views.goal_delete, name="goal_delete"),
     path("summary/", views.summary, name="summary"),
-    # Authentication: Django ships ready-made login/logout views.
+    path("account/", views.PasswordChangeView.as_view(), name="account"),
+    path("account/profile/", views.profile_update, name="profile_update"),
+    path("account/categories/", views.category_add, name="category_add"),
+    path("account/categories/<int:pk>/delete/", views.category_delete, name="category_delete"),
     path("register/", views.register, name="register"),
-    path("login/", auth_views.LoginView.as_view(), name="login"),  # it use the registration/login.html
-    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("login/", views.LoginView.as_view(), name="login"),
+    path("logout/", views.LogoutView.as_view(), name="logout"),
 ]
-
-urlpatterns += planning.urlpatterns

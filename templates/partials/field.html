@@ -1,0 +1,19 @@
+<div class="field{% if field.errors %} has-error{% endif %}"{% if only_for %} data-for="{{ only_for }}"{% endif %}>
+  {% if field.widget_type == "radioselect" %}
+    <fieldset>
+      <legend>{{ field.label }}</legend>
+      <div class="chips">
+        {% for choice in field %}<label class="chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+      </div>
+    </fieldset>
+  {% elif field.widget_type == "checkbox" %}
+    <label class="check">{{ field }} {{ field.label }}</label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.widget_type == "password" %}
+      <div class="password">{{ field }}<button type="button" class="reveal" data-reveal="{{ field.id_for_label }}" aria-pressed="false" aria-label="Show password" title="Show password">{% include "icons/eye.svg" %}{% include "icons/eye-off.svg" %}</button></div>
+    {% else %}{{ field }}{% endif %}
+  {% endif %}
+  {% if field.help_text and field.widget_type != "password" and field.name != "username" %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
+</div>

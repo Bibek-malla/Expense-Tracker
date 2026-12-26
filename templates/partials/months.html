@@ -1,0 +1,13 @@
+<ul class="months">
+  {% for m in monthly %}
+  <li>
+    <span>{{ m.label }}</span>
+    <div class="bars">
+      <progress class="in" max="100" value="{{ m.income_height }}" aria-label="Income Rs. {{ m.income|floatformat:'0g' }}"></progress>
+      <progress class="out" max="100" value="{{ m.height }}" aria-label="Spending Rs. {{ m.total|floatformat:'0g' }}"></progress>
+    </div>
+    <span class="money"><span class="plus">+ {{ m.income|floatformat:"0g" }}</span><br>&minus; {{ m.total|floatformat:"0g" }}</span>
+  </li>
+  {% endfor %}
+</ul>
+<p class="legend"><span class="key in"></span>Income <span class="key out"></span>Spending (Rs.)</p>

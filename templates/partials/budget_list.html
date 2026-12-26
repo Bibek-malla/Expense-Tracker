@@ -1,0 +1,17 @@
+<ul class="meters">
+  {% for b in budgets %}
+  <li class="meter {{ b.state }}">
+    <div class="meter-head">
+      <strong>{{ b.name }} <span class="tag">{{ b.period_name }}</span></strong>
+      <span>Rs. {{ b.spent|floatformat:"0g" }} of {{ b.limit|floatformat:"0g" }}</span>
+    </div>
+    <progress max="100" value="{{ b.bar }}" aria-label="{{ b.name }}: {{ b.percent }}% used">{{ b.percent }}%</progress>
+    <div class="meter-foot">
+      <span>{% if b.state == "over" %}Over by Rs. {{ b.over_by|floatformat:"2g" }}{% else %}Rs. {{ b.remaining|floatformat:"2g" }} left{% if b.state == "near" %}, past your {{ b.alert_percent }}% alert{% endif %}{% endif %}</span>
+      {% if removable %}
+      <form method="post" data-confirm="Remove the {{ b.name }} {{ b.period }} budget?" data-once action="{% url 'budget_delete' b.id %}">{% csrf_token %}<button class="link danger" aria-label="Remove {{ b.name }} budget">Remove</button></form>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>

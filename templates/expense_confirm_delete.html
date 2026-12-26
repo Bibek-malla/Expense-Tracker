@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Delete expense{% endblock %}
+{% block title %}Delete transaction{% endblock %}
 {% block content %}
 <div class="narrow">
-<div class="page-head"><h1>Delete expense?</h1></div>
-<form method="post" class="panel">{% csrf_token %}
-  <p><strong>{{ expense.description }}</strong><br>Rs. {{ expense.amount|floatformat:"2g" }} on {{ expense.date|date:"d M Y" }}</p>
-  <p class="muted">This cannot be undone.</p>
-  <div class="row"><button class="btn danger" type="submit">Delete expense</button><a class="btn" href="{% url 'expense_list' %}">Cancel</a></div>
-</form>
+  <h1>Delete this {{ expense.get_kind_display|lower }}?</h1>
+  <form method="post" class="panel" data-once>
+    {% csrf_token %}
+    <p><strong>{{ expense.description }}</strong>, Rs. {{ expense.amount|floatformat:"2g" }} on {{ expense.date|date:"d M Y" }}. This cannot be undone.</p>
+    {% if pays_bill %}<p>This is a bill payment. Deleting it marks that bill as unpaid again.</p>{% endif %}
+    <div class="actions"><button class="btn destroy">Delete</button><a href="{% url 'expense_list' %}">Keep it</a></div>
+  </form>
 </div>
 {% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Budgets</h1></div>
+{% if safe_daily is not None %}
+<p class="callout">Safe to spend: <strong>Rs. {{ safe_daily|floatformat:"0g" }} a day</strong> for the {{ days_left }} day{{ days_left|pluralize }} left this month, based on your {% if safe_basis == "budget" %}monthly budget{% else %}account balances{% endif %} after Rs. {{ bills_this_month|floatformat:"0g" }} of unpaid bills.</p>
+{% endif %}
+<div class="columns">
+  <section class="panel">
+    <h2>Your limits</h2>
+    {% if budgets %}{% include "partials/budget_list.html" with removable=True %}
+    {% else %}<p class="empty">No limits yet. Start with a monthly "All spending" limit.</p>{% endif %}
+  </section>
+  <form method="post" class="panel" data-once>
+    {% csrf_token %}
+    <h2>Set a limit</h2>
+    {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <p class="hint">Weeks run Sunday to Saturday. Saving the same category and period replaces its limit.</p>
+    <div class="actions"><button class="btn primary">Save budget</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,3 +1,0 @@
-<div class="section-head"><strong>{{ g.name }}</strong><span>{{ g.percent }}%</span></div>
-<progress max="100" value="{{ g.percent }}" aria-label="{{ g.name }} progress"></progress>
-<p class="muted">Rs. {{ g.saved_amount|floatformat:"2g" }} of {{ g.target_amount|floatformat:"2g" }}. Rs. {{ g.remaining|floatformat:"2g" }} to go{% if g.target_date %}, target {{ g.target_date|date:"d M Y" }}{% endif %}.</p>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Bills{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Bills</h1></div>
+<div class="columns">
+  <section class="panel">
+    <h2>Upcoming</h2>
+    {% if bills %}
+    <ul class="rows">
+      {% for b in bills %}
+      <li class="bill {{ b.state }}">
+        <div>
+          <a href="{% url 'bill_edit' b.pk %}"><strong>{{ b.name }}</strong></a>
+          <span>Due {{ b.next_due|date:"d M Y" }}, {{ b.get_frequency_display|lower }}</span>
+          <span class="status">{% if b.state == "overdue" %}{{ b.days_abs }} day{{ b.days_abs|pluralize }} overdue{% elif b.days == 0 %}Due today{% else %}In {{ b.days }} day{{ b.days|pluralize }}{% endif %}</span>
+        </div>
+        <span class="money">Rs. {{ b.amount|floatformat:"2g" }}</span>
+        <details class="pay">
+          <summary class="btn">Mark as paid</summary>
+          <form method="post" action="{% url 'bill_pay' b.pk %}" data-once>
+            {% csrf_token %}{{ b.pay_form.due_date }}
+            <div class="pair">
+              <label>Paid on{{ b.pay_form.paid_on }}</label>
+              <label>Paid from{{ b.pay_form.account }}</label>
+            </div>
+            <button class="btn primary">Record payment</button>
+          </form>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No upcoming bills. Add rent, internet or a subscription to be reminded before it is due.</p>{% endif %}
+    {% if finished %}<h3>Paid one-time bills</h3><ul class="rows">{% for b in finished %}<li><div><a href="{% url 'bill_edit' b.pk %}">{{ b.name }}</a></div><span class="money">Rs. {{ b.amount|floatformat:"2g" }}</span></li>{% endfor %}</ul>{% endif %}
+  </section>
+  <form method="post" class="panel" data-once>
+    {% csrf_token %}
+    <h2>Add a bill</h2>
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <p class="hint">Reminders appear here and on your dashboard.</p>
+    <div class="actions"><button class="btn primary">Add bill</button></div>
+  </form>
+</div>
+{% endblock %}

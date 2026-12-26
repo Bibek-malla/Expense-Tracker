@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ goal.name }}</h1><a href="{% url 'goals' %}">All goals</a></div>
+<div class="columns">
+  <div class="stack">
+    <section class="panel">
+      <p class="big">Rs. {{ goal.saved|floatformat:"2g" }} saved</p>
+      <progress max="100" value="{{ goal.percent }}" aria-label="{{ goal.percent }}% saved"></progress>
+      <p>{% if not goal.remaining %}You reached the Rs. {{ goal.target|floatformat:"0g" }} target.{% else %}Rs. {{ goal.remaining|floatformat:"2g" }} to go.{% if goal.monthly_needed %} Save Rs. {{ goal.monthly_needed|floatformat:"2g" }} a month to finish by {{ goal.deadline|date:"d M Y" }}.{% elif goal.overdue %} The deadline has passed.{% endif %}{% endif %}</p>
+    </section>
+    <section class="panel">
+      <h2>Contributions</h2>
+      {% if history %}<ul class="rows">{% for c in history %}<li><div><strong>{{ c.date|date:"d M Y" }}</strong><span>{{ c.note }}</span></div><span class="money">Rs. {{ c.amount|floatformat:"2g" }}</span></li>{% endfor %}</ul>
+      {% else %}<p class="empty">Nothing set aside yet.</p>{% endif %}
+    </section>
+  </div>
+  <div class="stack">
+    <form method="post" class="panel" data-once>
+      {% csrf_token %}<input type="hidden" name="action" value="contribute">
+      <input type="hidden" name="submit_id" value="{{ new_submit_id }}">
+      <h2>Add savings</h2>
+      {% for field in contribution %}{% include "partials/field.html" %}{% endfor %}
+      <p class="hint">This records money you set aside. It does not move money between accounts.</p>
+      <div class="actions"><button class="btn primary">Save</button></div>
+    </form>
+    <form method="post" class="panel" data-once>
+      {% csrf_token %}<input type="hidden" name="action" value="edit">
+      <h2>Edit goal</h2>
+      {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+      <div class="actions"><button class="btn">Save changes</button></div>
+    </form>
+    <form method="post" action="{% url 'goal_delete' goal.pk %}" data-once data-confirm="Delete {{ goal.name }} and its contribution history?">{% csrf_token %}<button class="btn destroy">Delete goal</button></form>
+  </div>
+</div>
+{% endblock %}

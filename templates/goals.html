@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Goals{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Savings goals</h1></div>
+<div class="columns">
+  <section class="panel">
+    <h2>Your goals</h2>
+    {% if goals %}{% include "partials/goal_list.html" %}
+    {% else %}<p class="empty">No goals yet. Set a target and a date to see how much to save each month.</p>{% endif %}
+  </section>
+  <form method="post" class="panel" data-once>
+    {% csrf_token %}
+    <h2>New goal</h2>
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <div class="actions"><button class="btn primary">Add goal</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,21 +1,22 @@
-{% if expenses %}
-<table class="table ledger">
-  <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Payment</th><th class="num">Amount</th>{% if show_actions %}<th><span class="sr">Actions</span></th>{% endif %}</tr></thead>
-  <tbody>
+<ul class="ledger">
   {% for e in expenses %}
-    <tr>
-      <td class="date">{{ e.date|date:"d M Y" }}</td>
-      <td class="desc">{{ e.description }}</td>
-      <td class="cat">{{ e.get_category_display }}</td>
-      <td class="pay">{{ e.get_payment_method_display }}</td>
-      <td class="num amount">Rs. {{ e.amount|floatformat:"2g" }}</td>
-      {% if show_actions %}<td class="actions"><a href="{% url 'expense_edit' e.pk %}" aria-label="Edit {{ e.description }}">Edit</a><a class="del" href="{% url 'expense_delete' e.pk %}" aria-label="Delete {{ e.description }}">Delete</a></td>{% endif %}
-    </tr>
+  <li class="{{ e.kind }}">
+    <time datetime="{{ e.date|date:'Y-m-d' }}">{{ e.date|date:"d M" }}<small>{{ e.date|date:"Y" }}</small></time>
+    <span class="kind" aria-hidden="true">{% if e.kind == "income" %}{% include "icons/arrow-down-left.svg" %}{% elif e.kind == "transfer" %}{% include "icons/arrow-left-right.svg" %}{% elif e.kind == "refund" %}{% include "icons/undo-2.svg" %}{% else %}{% include "icons/arrow-up-right.svg" %}{% endif %}</span>
+    <div class="what">
+      <strong>{{ e.description }}</strong>
+      <span>{% if e.kind == "transfer" %}Transfer, {{ e.account }} to {{ e.to_account }}{% else %}{% if e.kind != "expense" %}{{ e.get_kind_display }}, {% endif %}{{ e.category_name }}{% if e.account %}, {{ e.account }}{% else %}, {{ e.get_payment_method_display|lower }}{% endif %}{% endif %}</span>
+      {% if e.notes %}<span class="notes">{{ e.notes|truncatechars:120 }}</span>{% endif %}
+      {% if e.receipt %}<a class="attach" href="{% url 'receipt' e.pk %}">{% include "icons/paperclip.svg" %}Receipt</a>{% endif %}
+    </div>
+    <span class="money">{% if e.kind == "income" or e.kind == "refund" %}+ {% elif e.kind == "expense" %}&minus; {% endif %}Rs. {{ e.amount|floatformat:"2g" }}</span>
+    {% if show_actions %}
+    <span class="row-actions">
+      <a class="icon-btn" href="{% url 'expense_add' %}?repeat={{ e.pk }}" aria-label="Repeat {{ e.description }}" title="Repeat">{% include "icons/repeat.svg" %}</a>
+      <a class="icon-btn" href="{% url 'expense_edit' e.pk %}" aria-label="Edit {{ e.description }}" title="Edit">{% include "icons/pencil.svg" %}</a>
+      <a class="icon-btn danger" href="{% url 'expense_delete' e.pk %}" aria-label="Delete {{ e.description }}" title="Delete">{% include "icons/trash-2.svg" %}</a>
+    </span>
+    {% endif %}
+  </li>
   {% endfor %}
-  </tbody>
-</table>
-{% elif q or category or date_from or date_to %}
-<div class="empty"><p>No transactions match these filters.</p><a class="btn" href="{% url 'expense_list' %}">Clear filters</a></div>
-{% else %}
-<div class="empty"><p>No expenses yet.</p><a class="btn" href="{% url 'expense_add' %}">Add your first expense</a></div>
-{% endif %}
+</ul>

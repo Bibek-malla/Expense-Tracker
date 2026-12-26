@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit bill{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Edit bill</h1>
+  <form method="post" class="panel" data-once>
+    {% csrf_token %}
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <div class="actions"><button class="btn primary">Save changes</button><a href="{% url 'bills' %}">Cancel</a></div>
+  </form>
+  {% if payments %}
+  <section class="panel"><h2>Payments</h2><ul class="rows">
+    {% for p in payments %}<li><div><a href="{% url 'expense_edit' p.transaction_id %}">Due {{ p.due_date|date:"d M Y" }}</a><span>Paid {{ p.transaction.date|date:"d M Y" }}</span></div><span class="money">Rs. {{ p.transaction.amount|floatformat:"2g" }}</span></li>{% endfor %}
+  </ul></section>
+  {% endif %}
+  <form method="post" action="{% url 'bill_delete' bill.pk %}" data-once data-confirm="Delete {{ bill.name }}? Recorded payments stay in your transactions.">{% csrf_token %}<button class="btn destroy">Delete bill</button></form>
+</div>
+{% endblock %}

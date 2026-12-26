@@ -1,38 +1,70 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#132238">
-  <title>{% block title %}Home{% endblock %} · Cashflow</title>
-  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1F4FD8">
+  <title>{% block title %}Dashboard{% endblock %} | CashFlow</title>
+  <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'fonts/instrument.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/script.js' %}" defer></script>
 </head>
-<body class="{% if user.is_authenticated %}app{% else %}auth{% endif %}">
+<body class="{% if user.is_authenticated %}app{% else %}guest{% endif %}">
 <a class="skip" href="#main">Skip to content</a>
-{% if user.is_authenticated %}{% with page=request.resolver_match.url_name %}
-<header class="sidebar">
-  {% include "partials/brand.html" %}
-  <nav aria-label="Main">
-    <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>Overview</a>
-    <a href="{% url 'expense_list' %}" {% if 'expense' in page %}aria-current="page"{% endif %}>Expenses</a>
-    <a href="{% url 'income_list' %}" {% if 'income' in page %}aria-current="page"{% endif %}>Income</a>
-    <a href="{% url 'budget_list' %}" {% if 'budget' in page %}aria-current="page"{% endif %}>Budgets</a>
-    <a href="{% url 'goal_list' %}" {% if 'goal' in page %}aria-current="page"{% endif %}>Goals</a>
-    <a href="{% url 'summary' %}" {% if page == 'summary' %}aria-current="page"{% endif %}>Reports</a>
-  </nav>
-  <form class="account" method="post" action="{% url 'logout' %}">{% csrf_token %}
-    <span>{{ user.username }}</span><button type="submit">Log out</button>
-  </form>
-</header>
-{% endwith %}{% endif %}
-<main class="main" id="main">
-  {% if not user.is_authenticated %}{% include "partials/brand.html" %}<p class="tagline">Know where your money goes.</p>{% endif %}
-  {% for message in messages %}<div class="message {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
-  {% block content %}{% endblock %}
-</main>
-<script src="{% static 'js/script.js' %}"></script>
+{% if user.is_authenticated %}
+{% with page=request.resolver_match.url_name %}
+  <header class="side">
+    <a class="brand" href="{% url 'dashboard' %}"><img src="{% static 'img/logo.svg' %}" alt="" width="32" height="32">CashFlow</a>
+    <button type="button" class="menu-toggle" aria-controls="drawer" aria-expanded="false">{% include "icons/menu.svg" %}<span class="sr">Menu</span></button>
+    <div class="drawer" id="drawer">
+      <nav class="nav" aria-label="Main">
+        <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include "icons/layout-dashboard.svg" %}<span>Dashboard</span></a>
+        <a href="{% url 'expense_list' %}" {% if page == 'expense_list' or page == 'expense_edit' or page == 'expense_add' or page == 'expense_delete' %}aria-current="page"{% endif %}>{% include "icons/arrow-left-right.svg" %}<span>Transactions</span></a>
+        <a href="{% url 'accounts' %}" {% if page == 'accounts' or page == 'account_detail' %}aria-current="page"{% endif %}>{% include "icons/landmark.svg" %}<span>Accounts</span></a>
+        <a href="{% url 'budgets' %}" {% if page == 'budgets' %}aria-current="page"{% endif %}>{% include "icons/wallet.svg" %}<span>Budgets</span></a>
+        <a href="{% url 'bills' %}" {% if page == 'bills' or page == 'bill_edit' %}aria-current="page"{% endif %}>{% include "icons/receipt.svg" %}<span>Bills</span></a>
+        <a href="{% url 'goals' %}" {% if page == 'goals' or page == 'goal_detail' %}aria-current="page"{% endif %}>{% include "icons/target.svg" %}<span>Goals</span></a>
+        <a href="{% url 'summary' %}" {% if page == 'summary' %}aria-current="page"{% endif %}>{% include "icons/chart-column.svg" %}<span>Analytics</span></a>
+        <a href="{% url 'account' %}" {% if page == 'account' or page == 'profile_update' or page == 'category_add' %}aria-current="page"{% endif %}>{% include "icons/settings.svg" %}<span>Settings</span></a>
+      </nav>
+      <details class="account">
+        <summary><span class="avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span><span class="name">{{ user.username }}</span></summary>
+        <div class="menu">
+          <a href="{% url 'account' %}">{% include "icons/user.svg" %}Profile and settings</a>
+          {% if owner_admin_url %}<a href="{{ owner_admin_url }}">{% include "icons/settings.svg" %}Admin</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}" data-once>{% csrf_token %}<button class="link">{% include "icons/log-out.svg" %}Log out</button></form>
+        </div>
+      </details>
+    </div>
+  </header>
+{% endwith %}
+{% endif %}
+  <main id="main" class="main">
+    <div class="toasts" aria-live="polite">
+      {% for message in messages %}<div class="toast {{ message.tags }}"><span>{{ message }}</span><button type="button" class="icon-btn" data-dismiss aria-label="Dismiss" title="Dismiss">{% include "icons/x.svg" %}</button></div>{% endfor %}
+      {% if request.method == "POST" %}{% if form.errors or profile_form.errors or category_form.errors or contribution.errors %}<div class="toast error" role="alert"><span>Nothing was saved. Fix the errors in the form.</span><button type="button" class="icon-btn" data-dismiss aria-label="Dismiss" title="Dismiss">{% include "icons/x.svg" %}</button></div>{% endif %}{% endif %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+{% if user.is_authenticated and request.resolver_match.url_name != 'expense_add' and request.resolver_match.url_name != 'expense_edit' %}
+  <a class="fab{% if request.resolver_match.url_name == 'dashboard' %} on-dashboard{% endif %}" href="{% url 'expense_add' %}" data-open="quick-add">{% include "icons/plus.svg" %}<span>Quick add</span></a>
+  <dialog id="quick-add" aria-labelledby="quick-title">
+    <div class="panel-head"><h2 id="quick-title">Quick add</h2><button type="button" class="icon-btn" data-close aria-label="Close">{% include "icons/x.svg" %}</button></div>
+    <form method="post" action="{% url 'expense_add' %}" data-once data-txn>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <input type="hidden" name="submit_id" value="{{ new_submit_id }}">
+      {% with form=quick_form %}
+        {% include "partials/field.html" with field=form.kind %}
+        <div class="pair">{% include "partials/field.html" with field=form.amount %}{% include "partials/field.html" with field=form.date %}</div>
+        {% include "partials/field.html" with field=form.description %}
+        {% include "partials/field.html" with field=form.category only_for="expense income refund" %}
+        <div class="pair">{% include "partials/field.html" with field=form.account %}{% include "partials/field.html" with field=form.to_account only_for="transfer" %}</div>
+      {% endwith %}
+      <div class="actions"><button class="btn primary">Save</button><a href="{% url 'expense_add' %}">More options</a></div>
+    </form>
+  </dialog>
+{% endif %}
 </body>
 </html>

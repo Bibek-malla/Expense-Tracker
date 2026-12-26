@@ -1,16 +1,25 @@
 from django.contrib import admin
 
-from .models import Expense
+from .models import Account, Bill, Budget, Category, Expense, Goal, Transaction
 
 
-@admin.register(Expense)
-class ExpenseAdmin(admin.ModelAdmin):
-    list_display = ("description", "amount", "category", "date", "user")
-    list_filter = ("category", "payment_method")
-    search_fields = ("description",)
+@admin.register(Expense, Transaction)
+class TransactionAdmin(admin.ModelAdmin):
+    list_display = ("description", "kind", "amount", "category", "date", "user")
+    list_filter = ("kind", "payment_method")
+    list_select_related = ("user",)  # one JOIN instead of one query per row
+    search_fields = ("description", "user__username")
+    raw_id_fields = ("user", "account", "to_account")
+    date_hierarchy = "date"
 
-admin.site.site_header = admin.site.site_title = "Cashflow"
 
-from .models import Budget, Income, SavingsGoal
+@admin.register(Budget)
+class BudgetAdmin(admin.ModelAdmin):
+    list_display = ("user", "category", "amount")
+    list_select_related = ("user",)
+    raw_id_fields = ("user",)
 
-admin.site.register([Income, Budget, SavingsGoal])
+
+for model in (Account, Category, Bill, Goal):
+    admin.site.register(model, type(f"{model.__name__}Admin", (admin.ModelAdmin,), {
+        "list_display": ("__str__", "user"), "list_select_related": ("user",), "raw_id_fields": ("user",)}))

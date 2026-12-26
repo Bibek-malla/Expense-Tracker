@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="auth">
+  <aside>
+    <p class="brand"><img src="{% static 'img/logo.svg' %}" alt="" width="40" height="40">CashFlow</p>
+    <p class="pitch">Know what you can spend today, before you spend it.</p>
+    <ul>
+      <li>{% include "icons/wallet.svg" %}Track cash, bank, eSewa and Khalti in one place</li>
+      <li>{% include "icons/receipt.svg" %}Stay ahead of budgets and bills</li>
+      <li>{% include "icons/target.svg" %}Save toward goals and export your records any time</li>
+    </ul>
+  </aside>
+  <div class="auth-form">{% block form %}{% endblock %}</div>
+</div>
+{% endblock %}

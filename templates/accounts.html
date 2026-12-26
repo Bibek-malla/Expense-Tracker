@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Accounts</h1>
+  {% if active_count > 1 %}<a class="btn" href="{% url 'expense_add' %}?kind=transfer">{% include "icons/arrow-left-right.svg" %}Transfer money</a>{% endif %}
+</div>
+<div class="columns">
+  <section class="panel">
+    <div class="panel-head"><h2>Total balance</h2><span class="big">Rs. {{ total_balance|floatformat:"2g" }}</span></div>
+    {% if accounts %}
+    <ul class="rows">
+      {% for a in accounts %}
+      <li>
+        <div><a href="{% url 'account_detail' a.pk %}"><strong>{{ a.name }}</strong></a><span>{{ a.get_type_display }}{% if a.archived %}, archived{% endif %}</span></div>
+        <span class="money{% if a.balance < 0 %} danger{% endif %}">Rs. {{ a.balance|floatformat:"2g" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Add your cash, bank, eSewa or Khalti wallet to see a live balance.</p>{% endif %}
+    {% if unassigned and accounts %}<p class="hint">{{ unassigned }} transaction{{ unassigned|pluralize }} {{ unassigned|pluralize:"has,have" }} no account and {{ unassigned|pluralize:"is,are" }} not part of any balance. Edit one to assign it.</p>{% endif %}
+  </section>
+  <form method="post" class="panel" data-once>
+    {% csrf_token %}
+    <h2>Add an account</h2>
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <p class="hint">The opening balance is what the account held before the transactions you record against it.</p>
+    <div class="actions"><button class="btn primary">Add account</button></div>
+  </form>
+</div>
+{% endblock %}

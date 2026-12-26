@@ -1,0 +1,9 @@
+<ul class="meters">
+  {% for g in goals %}
+  <li class="meter">
+    <div class="meter-head"><a href="{% url 'goal_detail' g.pk %}"><strong>{{ g.name }}</strong></a><span>Rs. {{ g.saved|floatformat:"0g" }} of {{ g.target|floatformat:"0g" }}</span></div>
+    <progress max="100" value="{{ g.percent }}" aria-label="{{ g.name }}: {{ g.percent }}% saved"></progress>
+    <div class="meter-foot"><span>{% if not g.remaining %}Goal reached{% elif g.overdue %}Deadline passed, Rs. {{ g.remaining|floatformat:"0g" }} to go{% elif g.monthly_needed %}Save Rs. {{ g.monthly_needed|floatformat:"0g" }} a month until {{ g.deadline|date:"M Y" }}{% else %}Rs. {{ g.remaining|floatformat:"0g" }} to go{% endif %}</span><span>{{ g.percent }}%</span></div>
+  </li>
+  {% endfor %}
+</ul>

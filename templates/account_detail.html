@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ account.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ account.name }}</h1><span class="hint">{{ account.get_type_display }}{% if account.archived %}, archived{% endif %}</span></div>
+  <span class="big">Rs. {{ balance|floatformat:"2g" }}</span>
+</div>
+<div class="columns">
+  <section class="panel">
+    <h2>History</h2>
+    {% if expenses %}{% include "partials/expense_table.html" with show_actions=True %}{% include "partials/pager.html" %}
+    {% else %}<p class="empty">No transactions yet. <a href="{% url 'expense_add' %}?account={{ account.pk }}">Add one</a>.</p>{% endif %}
+  </section>
+  <div class="stack">
+    <form method="post" class="panel" data-once>
+      {% csrf_token %}
+      <h2>Edit account</h2>
+      {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+      <div class="actions"><button class="btn primary">Save changes</button></div>
+    </form>
+    <div class="panel actions">
+      {% if account.archived %}
+        <form method="post" action="{% url 'account_restore' account.pk %}" data-once>{% csrf_token %}<button class="btn">Restore account</button></form>
+      {% else %}
+        <form method="post" action="{% url 'account_archive' account.pk %}" data-once data-confirm="Archive {{ account.name }}? Its history is kept, and it is left out of the total balance.">{% csrf_token %}<button class="btn">Archive account</button></form>
+      {% endif %}
+      {% if not has_history %}<form method="post" action="{% url 'account_delete' account.pk %}" data-once data-confirm="Delete {{ account.name }}?">{% csrf_token %}<button class="btn destroy">Delete account</button></form>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
