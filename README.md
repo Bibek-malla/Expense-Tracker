@@ -41,12 +41,22 @@ JWT is used for API clients such as a mobile app or a script. Both share the sam
 python -m venv venv
 venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env           # macOS/Linux: cp .env.example .env
-# edit .env: set POSTGRES_PASSWORD and ADMIN_OWNER_USERNAME
+# create a .env file with the variables shown below
 python manage.py migrate
 python manage.py createsuperuser # use the same username as ADMIN_OWNER_USERNAME
 python manage.py runserver
 ```
+`.env` for local development:
+```
+DJANGO_DEBUG=True
+POSTGRES_DB=expense_tracker
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your-password
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+ADMIN_OWNER_USERNAME=your-admin-username
+```
+
 **Opening the admin:** log in at `/login/` with that account, then use the Admin link.
 
 ## API
@@ -67,19 +77,7 @@ python manage.py runserver
 python manage.py test   # needs DJANGO_DEBUG=True (set in .env)
 ```
 
-## Deploy
-- **Docker:** set `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD` in `.env`, then `docker compose up --build`.
-- **Render:** push to GitHub and create a Blueprint from `render.yaml`. To create your admin account,
-  run `createsuperuser` from your machine with `DATABASE_URL` set to the database's external URL.
-- After deploying, confirm `NUM_PROXIES` matches your host, or all visitors may share one rate limit.
-
-## Upgrading an existing installation
-Back up the database first (`pg_dump "$DATABASE_URL" -Fc -f before-cashflow.dump`), then deploy.
-The Docker image runs `migrate` on start. Migrations `0004` and `0005` keep existing expenses
-(same table and ids) as type "expense" and existing budgets as monthly budgets.
-Old records have no account until you edit them, so they are not part of any account balance.
-
-## Known limits and next steps
+## Known limitations
 Email verification, password reset and emailed bill reminders need an email provider.
 The accounts, bills and goals screens have no API endpoints yet.
 Receipts are stored in the database (2 MB each), so they count toward its storage limit.
